@@ -32,6 +32,26 @@ The v1 contract ends at the MQTT simulator. It does not operate a real door rela
 
 The demo records use non-routable `+1 416 555 ...` numbers. Replace every Twilio, concierge, and resident number before a live test. Demo seeding is idempotent and refuses to add fixtures to a non-empty building table.
 
+To change the first building's live test configuration later, run the interactive helper and
+press Enter to keep any current value:
+
+```bash
+docker compose exec api buzzer-configure-test
+```
+
+You can also supply all values without prompts:
+
+```bash
+docker compose exec api buzzer-configure-test \
+  --twilio-number +14165550100 \
+  --resident-number +14165550111 \
+  --code 2468
+```
+
+Phone numbers must use E.164 format (`+` followed by country code and digits). The test helper
+updates the database immediately, so the API does not need to be restarted. If the Twilio number
+changes, also configure that number's incoming-call webhook in the Twilio Console.
+
 For direct Python development:
 
 ```bash

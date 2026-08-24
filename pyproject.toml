@@ -28,6 +28,7 @@ dev = [
 
 [project.scripts]
 buzzer-seed = "app.seed:main"
+buzzer-configure-test = "app.configure_test:main"
 buzzer-mqtt-simulator = "app.mqtt_simulator:main"
 
 [tool.hatch.build.targets.wheel]
