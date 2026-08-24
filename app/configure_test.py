@@ -58,6 +58,7 @@ def configure_test(
         resident.active = True
 
     building.twilio_number = twilio_number
+    unit.label = buzzer_code
     unit.buzzer_code = buzzer_code
     db.commit()
     db.refresh(building)

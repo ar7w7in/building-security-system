@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     database_url: str = "postgresql+psycopg://buzzer:buzzer@localhost:5432/buzzer"
+    twilio_account_sid: str = Field(default="", repr=False)
     twilio_auth_token: str = ""
     public_base_url: str = "http://localhost:8000"
     validate_twilio_signatures: bool = True

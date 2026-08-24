@@ -59,6 +59,17 @@ Phone numbers must use E.164 format (`+` followed by country code and digits). T
 updates the database immediately, so the API does not need to be restarted. If the Twilio number
 changes, also configure that number's incoming-call webhook in the Twilio Console.
 
+To simulate someone entering a buzzer code during local development, pass the code to the trigger
+command. It uses the configured Twilio number to call that code's resident:
+
+```bash
+docker compose exec api buzzer-trigger-test 2468
+```
+
+Answer the call and press the configured unlock digit (`9` in the demo). This follows the webhook
+and MQTT simulator path without requiring a physical entry panel. `TWILIO_ACCOUNT_SID`,
+`TWILIO_AUTH_TOKEN`, and the public HTTPS `PUBLIC_BASE_URL` must be set in the ignored `.env` file.
+
 For direct Python development:
 
 ```bash

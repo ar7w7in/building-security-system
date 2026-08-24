@@ -18,6 +18,7 @@ def test_configure_test_updates_live_mapping(app_bundle):
         )
 
         assert building.twilio_number == "+14165550100"
+        assert unit.label == "2468"
         assert unit.buzzer_code == "2468"
         assert resident.phone_number == "+14165550111"
         assert resident.active is True
