@@ -68,6 +68,43 @@ def prompt_for_code(
     return response
 
 
+def forward_physical_buzzer(db: Session, building: Building, sid: str) -> Response:
+    """Bridge a physical entry-panel call so its DTMF unlock digit passes through."""
+    policy = load_policy(building.policy)
+    resident = db.scalar(
+        select(Resident)
+        .join(Unit, Resident.unit_id == Unit.id)
+        .where(Unit.building_id == building.id, Resident.active.is_(True))
+        .order_by(Resident.call_priority, Resident.id)
+        .limit(1)
+    )
+    if resident is None:
+        record_event(db, "resident_chain_exhausted", sid, building_id=building.id)
+        db.commit()
+        return unavailable("Nobody is available. Goodbye.")
+
+    record_event(
+        db,
+        "physical_buzzer_forwarded",
+        sid,
+        building_id=building.id,
+        unit_id=resident.unit_id,
+        payload={"resident_id": resident.id},
+    )
+    db.commit()
+    response = VoiceResponse()
+    dial = Dial(
+        caller_id=building.twilio_number,
+        timeout=policy.ring_timeout,
+        answer_on_bridge=True,
+    )
+    # Do not attach a whisper/Gather URL here. Once bridged, resident DTMF must reach
+    # the physical entry panel unchanged so that the panel itself handles unlocking.
+    dial.number(resident.phone_number)
+    response.append(dial)
+    return xml(response)
+
+
 @router.post("/incoming")
 async def incoming(request: Request, db: Session = Depends(get_db)):
     form = await request.form()
@@ -80,6 +117,8 @@ async def incoming(request: Request, db: Session = Depends(get_db)):
         return unavailable("This number is not configured.")
     record_event(db, "incoming_call", sid, building_id=building.id)
     db.commit()
+    if load_policy(building.policy).direct_forward:
+        return forward_physical_buzzer(db, building, sid)
     return xml(prompt_for_code(request, building, 1))
 
 

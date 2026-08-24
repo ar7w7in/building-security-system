@@ -2,7 +2,7 @@ from xml.etree import ElementTree
 
 from sqlalchemy import func, select
 
-from app.models import CallEvent
+from app.models import Building, CallEvent
 
 
 def xml_root(response):
@@ -19,6 +19,35 @@ def test_incoming_resolves_building_and_uses_its_policy(client):
     assert second.find("Gather").attrib["numDigits"] == "5"
     assert "building_id=1" in first.find("Gather").attrib["action"]
     assert "building_id=3" in second.find("Gather").attrib["action"]
+
+
+def test_physical_buzzer_mode_forwards_directly_and_preserves_dtmf(app_bundle):
+    client, session_factory, _ = app_bundle
+    with session_factory() as db:
+        building = db.get(Building, 1)
+        building.policy = {**building.policy, "direct_forward": True}
+        db.commit()
+
+    response = client.post(
+        "/voice/incoming",
+        data={"CallSid": "CAphysical", "To": "+14165550100"},
+    )
+    root = xml_root(response)
+    dial = root.find("Dial")
+    number = dial.find("Number")
+
+    assert root.find("Gather") is None
+    assert dial.attrib["callerId"] == "+14165550100"
+    assert dial.attrib["answerOnBridge"] == "true"
+    assert number.text == "+14165550101"
+    assert "url" not in number.attrib
+
+    with session_factory() as db:
+        event = db.scalar(
+            select(CallEvent).where(CallEvent.event_type == "physical_buzzer_forwarded")
+        )
+        assert event.call_sid == "CAphysical"
+        assert event.unit_id == 1
 
 
 def test_unknown_twilio_number_is_rejected_and_audited(app_bundle):

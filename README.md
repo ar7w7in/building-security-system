@@ -17,6 +17,13 @@ A multi-building phone entry service. Twilio gathers a visitor's unit code, call
 
 The v1 contract ends at the MQTT simulator. It does not operate a real door relay and must not be presented as a certified emergency or life-safety intercom.
 
+For a building whose existing physical entry panel already maps a buzzer code to a Twilio
+number, set `direct_forward` to `true` in that building's policy. Incoming panel calls then bridge
+directly to the primary resident with the Twilio number as caller ID. No Twilio `<Gather>` or
+resident whisper is used, so the resident's DTMF (for example, `9`) passes back to the physical
+panel. The buzzer-code-to-phone-number mapping still has to be configured on the physical panel;
+this application cannot change the panel's directory.
+
 ## Local setup
 
 1. Copy `.env.example` to `.env`. Set a long `ADMIN_API_KEY`. For real Twilio calls, also set `TWILIO_AUTH_TOKEN` and the exact HTTPS `PUBLIC_BASE_URL` exposed by ngrok or your deployment.

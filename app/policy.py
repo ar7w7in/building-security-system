@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class BuildingPolicy(BaseModel):
+    direct_forward: bool = False
     code_length: int = Field(default=4, ge=1, le=12)
     concierge_code: str = "0000"
     unlock_digit: str = "9"
